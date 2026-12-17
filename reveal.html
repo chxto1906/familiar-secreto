@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>🎁 Tu amigo secreto</title>
+  <meta name="theme-color" content="#0b1d33" />
+  <meta name="robots" content="noindex" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/reveal.css" />
+  <script type="module" src="js/reveal.js"></script>
+</head>
+<body class="reveal-page">
+  <div class="sky" aria-hidden="true"><div class="aurora"></div><div class="snow" id="snow"></div></div>
+  <div class="garland" id="garland" aria-hidden="true"></div>
+
+  <main class="stage">
+    <section id="intro" class="scene" hidden>
+      <p class="eyebrow" id="event-name"></p>
+      <h1 class="title" id="greeting"></h1>
+      <p class="lead">Hay un regalo con tu nombre.<br />Tócalo para abrirlo.</p>
+      <button class="gift" id="gift" type="button" aria-label="Abrir el regalo">
+        <span class="gift-rays" aria-hidden="true"></span>
+        <span class="gift-lid" aria-hidden="true"><span class="bow"></span></span>
+        <span class="gift-box" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <section id="scratch-scene" class="scene" hidden>
+      <p class="eyebrow">Tu amigo secreto es…</p>
+      <div class="scratch-card" id="scratch-card">
+        <div class="scratch-result">
+          <span class="sparkle" aria-hidden="true">🎁</span>
+          <strong id="receiver"></strong>
+        </div>
+        <canvas id="scratch" aria-label="Raspa para descubrir el nombre" role="img"></canvas>
+      </div>
+      <button class="btn link" id="reveal-all" type="button">Mostrar sin raspar</button>
+      <div class="details" id="details" hidden>
+        <p id="budget"></p>
+        <p id="date"></p>
+        <p class="secret">🤫 ¡Shhh! Es secreto. No se lo cuentes a nadie.</p>
+      </div>
+    </section>
+
+    <section id="invalid" class="scene" hidden>
+      <div class="empty-art" aria-hidden="true">🎄</div>
+      <h1 class="title small-title">Link no válido</h1>
+      <p class="lead">Este link está incompleto o fue modificado.<br />Pídele a quien organizó el sorteo que te lo envíe de nuevo.</p>
+    </section>
+  </main>
+</body>
+</html>

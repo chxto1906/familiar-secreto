@@ -1,0 +1,225 @@
+/* Reveal page: gift box and scratch card */
+
+.reveal-page .garland {
+  position: fixed;
+  z-index: 2;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 4rem 1.25rem 2rem;
+  text-align: center;
+}
+
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 440px;
+  animation: reveal-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.eyebrow {
+  margin: 0;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.small-title { font-size: 2.4rem; }
+
+/* ---------- Gift ---------- */
+
+.gift {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin-top: 2rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 600px;
+  animation: gift-wiggle 2.6s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gift:focus-visible { outline: 3px solid var(--gold); outline-offset: 10px; border-radius: 20px; }
+
+@keyframes gift-wiggle {
+  0%, 70%, 100% { transform: rotate(0) scale(1); }
+  75% { transform: rotate(-6deg) scale(1.04); }
+  80% { transform: rotate(6deg) scale(1.04); }
+  85% { transform: rotate(-4deg); }
+  90% { transform: rotate(3deg); }
+}
+
+.gift-box,
+.gift-lid {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background:
+    linear-gradient(90deg, transparent 43%, var(--gold) 43% 57%, transparent 57%),
+    linear-gradient(135deg, #ff5a67, var(--red) 45%, var(--red-dark));
+  border-radius: 12px;
+}
+
+.gift-box {
+  bottom: 0;
+  width: 160px;
+  height: 130px;
+  box-shadow: inset 0 -16px 30px rgba(0, 0, 0, 0.25), 0 25px 40px -15px rgba(230, 57, 70, 0.7);
+}
+
+.gift-lid {
+  bottom: 122px;
+  width: 184px;
+  height: 42px;
+  z-index: 2;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.3);
+  transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.6s 0.4s;
+}
+
+.bow::before,
+.bow::after {
+  content: '';
+  position: absolute;
+  top: -36px;
+  width: 46px;
+  height: 38px;
+  border: 10px solid var(--gold);
+  border-radius: 50% 50% 0 50%;
+  box-shadow: 0 0 14px rgba(245, 196, 81, 0.5);
+}
+
+.bow::before { left: 42px; transform: rotate(-25deg); }
+.bow::after { right: 42px; transform: rotate(115deg); }
+
+.gift-rays {
+  position: absolute;
+  inset: -80px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(245, 196, 81, 0.55) 0 8deg, transparent 8deg 24deg);
+  mask: radial-gradient(circle, #000 20%, transparent 65%);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 65%);
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.5s, transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.gift.is-open { animation: none; }
+
+.gift.is-open .gift-lid {
+  transform: translateY(-160px) rotate(-28deg) translateX(-30px);
+  opacity: 0;
+}
+
+.gift.is-open .gift-rays {
+  opacity: 1;
+  transform: scale(1.4);
+  animation: rays-spin 4s linear infinite;
+}
+
+.gift.is-open .gift-box { animation: box-squash 0.5s ease-out; }
+
+@keyframes rays-spin {
+  to { rotate: 360deg; }
+}
+
+@keyframes box-squash {
+  30% { transform: scaleY(0.88) scaleX(1.06); }
+}
+
+/* ---------- Scratch card ---------- */
+
+.scratch-card {
+  position: relative;
+  width: 100%;
+  height: 170px;
+  margin-top: 0.5rem;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 120%, rgba(31, 157, 85, 0.45), transparent 60%),
+    linear-gradient(160deg, var(--bg-2), var(--bg-1));
+  border: 2px solid rgba(245, 196, 81, 0.6);
+  box-shadow: 0 0 0 6px rgba(245, 196, 81, 0.08), 0 30px 60px -25px rgba(245, 196, 81, 0.6);
+}
+
+.scratch-result {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 1rem;
+}
+
+.scratch-result strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 10vw, 3.2rem);
+  line-height: 1.05;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(245, 196, 81, 0.6);
+  overflow-wrap: anywhere;
+}
+
+.sparkle { font-size: 1.6rem; }
+
+.scratch-card.revealed .scratch-result strong {
+  animation: name-pop 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) both, shimmer-glow 2.4s ease-in-out 0.9s infinite alternate;
+}
+
+@keyframes name-pop {
+  from { transform: scale(0.6); }
+}
+
+@keyframes shimmer-glow {
+  to { text-shadow: 0 0 40px rgba(245, 196, 81, 0.95), 0 0 6px #fff; }
+}
+
+#scratch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.8s, transform 0.8s;
+}
+
+#scratch:active { cursor: grabbing; }
+
+#scratch.cleared {
+  opacity: 0;
+  transform: scale(1.08);
+  pointer-events: none;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 0.5rem;
+  animation: reveal-in 0.6s 0.4s both;
+}
+
+.details p { margin: 0; font-weight: 700; }
+.details .secret { margin-top: 0.75rem; color: var(--muted); font-weight: 600; }

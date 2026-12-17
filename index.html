@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Familiar Secreto</title>
+  <meta name="description" content="Organiza el amigo secreto de tu familia y envía los resultados por WhatsApp." />
+  <meta name="theme-color" content="#0b1d33" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><div class="aurora"></div><div class="snow" id="snow"></div></div>
+
+  <header class="hero">
+    <div class="garland" id="garland" aria-hidden="true"></div>
+    <button class="btn home-link" id="home-link" data-action="home" hidden>← Mis sorteos</button>
+    <button class="btn logout-link" id="logout" data-action="logout" hidden>🔒 Salir</button>
+    <h1 class="title"><span class="title-icon" aria-hidden="true">🎁</span>Familiar Secreto</h1>
+    <p class="subtitle">El amigo secreto de la familia, sorteado con magia navideña</p>
+  </header>
+
+  <nav class="stepper" id="stepper" aria-label="Pasos"></nav>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Family dialog -->
+  <dialog id="family-dialog" class="dialog">
+    <form method="dialog" id="family-form" class="dialog-body">
+      <h2 class="dialog-title" id="family-dialog-title">Nueva familia</h2>
+      <label class="field">
+        <span>Nombre de la familia</span>
+        <input name="name" required maxlength="40" placeholder="Ej: Los Pérez" autocomplete="off" />
+      </label>
+      <fieldset class="field">
+        <legend>Ícono</legend>
+        <div class="emoji-picker" id="emoji-picker"></div>
+      </fieldset>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Member dialog -->
+  <dialog id="member-dialog" class="dialog">
+    <form method="dialog" id="member-form" class="dialog-body">
+      <h2 class="dialog-title" id="member-dialog-title">Nuevo integrante</h2>
+      <label class="field">
+        <span>Nombre</span>
+        <input name="name" required maxlength="40" placeholder="Ej: Ana" autocomplete="off" />
+      </label>
+      <fieldset class="field">
+        <legend>¿Quién participa?</legend>
+        <div class="segmented">
+          <label><input type="radio" name="kind" value="adult" checked /><span>🧑 Adulto</span></label>
+          <label><input type="radio" name="kind" value="kid" /><span>🧒 Niño o niña</span></label>
+        </div>
+      </fieldset>
+      <label class="field" id="guardian-field" hidden>
+        <span>¿Quién recibe su resultado?</span>
+        <select name="guardianId" id="guardian-select"></select>
+        <small class="hint">El responsable recibirá el link del niño en su WhatsApp.</small>
+      </label>
+      <label class="field" id="phone-field">
+        <span>WhatsApp</span>
+        <input name="phone" type="tel" inputmode="tel" placeholder="9 1234 5678" autocomplete="off" />
+        <small class="hint" id="phone-hint"></small>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" data-close>Cancelar</button>
+        <button type="submit" class="btn primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm dialog -->
+  <dialog id="confirm-dialog" class="dialog">
+    <form method="dialog" class="dialog-body">
+      <h2 class="dialog-title" id="confirm-title"></h2>
+      <p id="confirm-text" class="muted"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn ghost">Cancelar</button>
+        <button value="ok" class="btn danger" id="confirm-ok">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Draw animation -->
+  <div class="draw-overlay" id="draw-overlay" hidden>
+    <div class="orbit" id="orbit"></div>
+    <div class="big-gift" aria-hidden="true"><span class="lid"></span><span class="box"></span></div>
+    <p class="draw-caption">Mezclando nombres…</p>
+  </div>
+</body>
+</html>

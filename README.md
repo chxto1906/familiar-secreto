@@ -1,0 +1,32 @@
+# Familiar Secreto 🎁
+
+A Christmas-themed PWA to run a family Secret Santa: nobody draws a member of their own family, kids can receive their result on a guardian's WhatsApp, and every result is delivered through a WhatsApp link.
+
+## How it works
+
+0. **Admin lock**: on first launch the organizer creates a username and password. The app asks for them on every new session (until the tab or installed app is closed). The reveal page never asks for a login.
+1. **Evento**: name, budget, date, note and the default country code for phone numbers.
+2. **Familias**: add families and their members. A kid's result goes to a responsible adult or to any number the organizer types.
+3. **Sorteo**: a random draw (Web Crypto) that never pairs people from the same family.
+4. **Envío**: one WhatsApp message per phone number (`wa.me` link). The message carries a "scratch to reveal" link, so the organizer never sees who drew whom.
+
+The receiver's name travels inside the URL fragment (`reveal.html#...`). It is obfuscated and checksummed, **not encrypted**: it keeps the result out of plain sight, but it is not a security boundary.
+
+All data stays in the organizer's browser (`localStorage`). There is no backend. The organizer can keep several independent sorteos and duplicate one to reuse its families (results are never copied).
+
+### About the admin lock
+
+The password is stored only as a salted PBKDF2-SHA256 hash. Because there is no server, the lock protects the organizer's device from casual access; someone with developer tools on that same device could bypass it. "Olvidé mi contraseña" wipes the admin **and all sorteos**, otherwise it would be a way around the lock.
+
+## Run locally
+
+```bash
+npm run dev     # http://localhost:5173
+npm test        # node --test, no dependencies
+```
+
+## Deploy
+
+Reveal links must point to a public HTTPS URL, so publish the folder as a static site (Netlify Drop, GitHub Pages, Vercel or Cloudflare Pages). Then open it from the organizer's phone and install it ("Add to Home Screen").
+
+The service worker loads app files network-first (fresh when online, cached when offline). When you add or rename a file, add it to `APP_SHELL` and bump `VERSION` in `sw.js`.
