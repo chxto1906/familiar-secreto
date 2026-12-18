@@ -5,8 +5,10 @@
 
 import { GEMINI_API_KEY } from './config.js';
 
-export const AI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
-const AI_TIMEOUT_MS = 12000;
+// Tried in order: "lite" answers in about a second; "flash" is often overloaded (503).
+export const AI_MODELS = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
+export const aiEndpoint = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+const AI_TIMEOUT_MS = 8000;
 const MAX_CLUES = 5;
 const MAX_AI_LENGTH = 280;
 
@@ -66,7 +68,7 @@ export function localPresentation(description, random = Math.random) {
 }
 
 const SYSTEM_PROMPT =
-  'Eres un comediante navideño muy ingenioso. Escribes en español neutro, para toda la familia, sin groserías ni burlas hirientes. Respondes solo con el texto pedido, sin comillas ni títulos.';
+  'Eres un comediante navideño muy ingenioso. Escribes en español latinoamericano neutro (usa "ustedes", nunca "vosotros"), para toda la familia, sin groserías ni burlas hirientes. Respondes solo con el texto pedido, sin comillas ni títulos.';
 
 function buildRequest(description) {
   const prompt = `Escribe una presentación MUY breve y MUY chistosa (máximo 2 frases cortas, menos de 35 palabras) para leer en voz alta en el intercambio de regalos. Debe empezar exactamente con "${PREFIX}" y dar pistas de la persona SIN decir su nombre, para que la familia adivine. Pistas: ${description}`;
@@ -89,23 +91,30 @@ export async function generatePresentation(
   const fallback = { text: localPresentation(description, random), source: 'local' };
   if (!apiKey || !splitClues(description).length || typeof fetchFn !== 'function') return fallback;
 
+  for (const model of AI_MODELS) {
+    const text = await askModel(model, description, { fetchFn, apiKey, timeoutMs });
+    if (text) return { text, source: 'ai' };
+  }
+  return fallback;
+}
+
+async function askModel(model, description, { fetchFn, apiKey, timeoutMs }) {
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
-    const response = await fetchFn(AI_ENDPOINT, {
+    const response = await fetchFn(aiEndpoint(model), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(buildRequest(description)),
       signal: controller?.signal,
     });
-    if (!response?.ok) return fallback;
+    if (!response?.ok) return null;
     const data = await response.json();
     const parts = data?.candidates?.[0]?.content?.parts ?? [];
     const text = cleanAiText(parts.map((part) => (part.thought ? '' : part.text ?? '')).join(''));
-    const usable = text.startsWith(PREFIX) && text.length <= MAX_AI_LENGTH;
-    return usable ? { text, source: 'ai' } : fallback;
+    return text.startsWith(PREFIX) && text.length <= MAX_AI_LENGTH ? text : null;
   } catch {
-    return fallback;
+    return null;
   } finally {
     if (timer) clearTimeout(timer);
   }

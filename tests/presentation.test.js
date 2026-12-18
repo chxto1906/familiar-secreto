@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitClues, localPresentation, generatePresentation, AI_ENDPOINT } from '../js/presentation.js';
+import { splitClues, localPresentation, generatePresentation, AI_MODELS, aiEndpoint } from '../js/presentation.js';
 
 const fixedRandom = () => 0;
 
@@ -55,13 +55,24 @@ test('generatePresentation returns the Gemini text and never sends the receiver 
     return gemini('  "Mi familiar secreto toma más café que agua."  ')();
   };
   const result = await generatePresentation('Le encanta el café', { fetchFn, apiKey: KEY });
-  assert.equal(request.url, AI_ENDPOINT);
+  assert.equal(request.url, aiEndpoint(AI_MODELS[0]));
   assert.equal(request.headers['x-goog-api-key'], KEY);
   assert.ok(!request.url.includes(KEY), 'the key never goes in the URL');
   const prompt = JSON.stringify(request.body);
   assert.match(prompt, /Le encanta el café/);
   assert.match(prompt, /Mi familiar secreto/);
   assert.deepEqual(result, { text: 'Mi familiar secreto toma más café que agua.', source: 'ai' });
+});
+
+test('generatePresentation tries the next model when one is overloaded', async () => {
+  const urls = [];
+  const fetchFn = async (url) => {
+    urls.push(url);
+    return urls.length === 1 ? { ok: false, status: 503, json: async () => ({}) } : gemini('Mi familiar secreto vive en la parrilla.')();
+  };
+  const result = await generatePresentation('ama el asado', { fetchFn, apiKey: KEY });
+  assert.deepEqual(urls, AI_MODELS.slice(0, 2).map(aiEndpoint));
+  assert.deepEqual(result, { text: 'Mi familiar secreto vive en la parrilla.', source: 'ai' });
 });
 
 test('generatePresentation falls back to local templates when the AI fails', async () => {

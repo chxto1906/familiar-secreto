@@ -18,7 +18,7 @@ All data stays in the organizer's browser (`localStorage`). There is no backend.
 
 Each member can have an optional description ("¿Cómo es?", clues separated by commas). It travels in the reveal link of whoever drew that person. As soon as the name is revealed, the page shows a brief, funny line that always starts with "Mi familiar secreto…" and gives clues without saying the name. The giver sees the clues in an editable box, can add or change them (saved on their phone for that link) and ask for **"Otra opción"** as many times as they want.
 
-- It uses Google **Gemini** (free tier, model `gemini-flash-latest`). Only the description is sent, never names.
+- It uses Google **Gemini** (free tier: `gemini-flash-lite-latest`, then `gemini-flash-latest` if the first is overloaded). Only the description is sent, never names.
 - If there is no key, or the AI fails, times out or is rate limited, it falls back to local templates, so it always works, even offline.
 
 #### Setting up the Gemini key
