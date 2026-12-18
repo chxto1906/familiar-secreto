@@ -416,7 +416,7 @@ function memberItem(member, locked) {
   return `
     <li class="member">
       <span class="avatar ${member.kind === 'kid' ? 'kid' : ''}" aria-hidden="true">${member.kind === 'kid' ? '🧒' : initial(member.name)}</span>
-      <div class="member-info"><strong>${esc(member.name)}</strong><small>${detail}</small></div>
+      <div class="member-info"><strong>${esc(member.name)}</strong><small>${detail}</small>${member.description ? `<small class="member-desc">📝 ${esc(member.description)}</small>` : ''}</div>
       ${locked ? '' : `
         <button class="icon-btn sm" data-action="edit-member" data-id="${member.id}" aria-label="Editar ${esc(member.name)}">✏️</button>
         <button class="icon-btn sm" data-action="delete-member" data-id="${member.id}" aria-label="Eliminar ${esc(member.name)}">✕</button>`}
@@ -476,6 +476,7 @@ function openMemberDialog(familyId, memberId = null) {
   form.name.value = member?.name ?? '';
   form.kind.value = member?.kind ?? 'adult';
   form.phone.value = member?.phone ?? '';
+  form.description.value = member?.description ?? '';
 
   const adults = membersOf(familyId).filter((p) => p.kind !== 'kid' && p.id !== memberId);
   $('#guardian-select').innerHTML =
@@ -517,7 +518,13 @@ function saveMember(event) {
     form.phone.reportValidity();
     return;
   }
-  const data = { name: form.name.value.trim(), kind: isKid ? 'kid' : 'adult', phone, guardianId };
+  const data = {
+    name: form.name.value.trim(),
+    kind: isKid ? 'kid' : 'adult',
+    phone,
+    guardianId,
+    description: form.description.value.trim(),
+  };
   commit((s) => {
     if (editingMember.id) {
       Object.assign(s.participants.find((p) => p.id === editingMember.id), data);

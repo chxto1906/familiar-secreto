@@ -44,6 +44,7 @@ export function buildDeliveries(state, assignments, baseUrl) {
       e: event.name,
       b: event.budget,
       d: event.date,
+      h: receiver.description?.trim() || undefined,
     });
     const group = groups.get(phone);
     group.giverIds.push(giverId);

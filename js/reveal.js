@@ -1,6 +1,7 @@
 import { decodePayload } from './codec.js';
 import { formatDate } from './messages.js';
 import { createSnow, createGarland, burstConfetti } from './effects.js';
+import { generatePresentation } from './presentation.js';
 
 const $ = (id) => document.getElementById(id);
 const CLEAR_THRESHOLD = 0.5;
@@ -16,7 +17,7 @@ if (!data?.g || !data?.r) {
   start(data);
 }
 
-function start({ g, r, e, b, d }) {
+function start({ g, r, e, b, d, h }) {
   document.title = `🎁 ${g}, tu amigo secreto`;
   $('event-name').textContent = e || 'Amigo Secreto';
   $('greeting').textContent = `¡Hola, ${g}!`;
@@ -24,6 +25,7 @@ function start({ g, r, e, b, d }) {
   $('budget').textContent = b ? `💰 Presupuesto: ${b}` : '';
   $('date').textContent = d ? `📅 Intercambio: ${formatDate(d)}` : '';
   $('intro').hidden = false;
+  setupSpeech(h);
 
   $('gift').addEventListener('click', openGift, { once: true });
 }
@@ -134,4 +136,46 @@ function setupScratch() {
   canvas.addEventListener('pointercancel', stop);
 
   $('reveal-all').addEventListener('click', finish);
+}
+
+function setupSpeech(hints) {
+  const button = $('speech-generate');
+  const copy = $('speech-copy');
+  const box = $('speech-text');
+  const source = $('speech-source');
+  $('speech-lead').textContent = hints
+    ? 'Una idea para presentar a tu amigo secreto sin decir su nombre. ¡Que adivinen!'
+    : 'Una idea para presentar a tu amigo secreto sin decir su nombre. (Quien organizó no dejó pistas, así que será más genérica.)';
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    copy.hidden = true;
+    box.hidden = false;
+    box.classList.add('is-loading');
+    box.textContent = '🎅 Pensando algo gracioso…';
+    source.textContent = '';
+
+    const { text, source: from } = await generatePresentation(hints);
+
+    box.classList.remove('is-loading');
+    box.textContent = text;
+    // Restart the pop animation for every new option.
+    box.style.animation = 'none';
+    void box.offsetWidth;
+    box.style.animation = '';
+    source.textContent = from === 'ai' ? '✨ Creada con IA' : '🎲 Creada con plantillas (la IA no respondió)';
+    button.textContent = '🔄 Otra opción';
+    button.disabled = false;
+    copy.hidden = false;
+  });
+
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(box.textContent);
+      copy.textContent = '✓ Copiado';
+    } catch {
+      copy.textContent = '⚠️ No se pudo copiar';
+    }
+    setTimeout(() => (copy.textContent = '📋 Copiar'), 1800);
+  });
 }

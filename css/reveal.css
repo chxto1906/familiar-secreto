@@ -223,3 +223,45 @@
 
 .details p { margin: 0; font-weight: 700; }
 .details .secret { margin-top: 0.75rem; color: var(--muted); font-weight: 600; }
+
+/* ---------- Gift-day speech ---------- */
+.speech {
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.1rem 1.2rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  text-align: center;
+}
+
+.speech h2 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.speech-lead { margin: 0 0 0.9rem; color: var(--muted); font-weight: 600 !important; font-size: 0.9rem; }
+
+.speech-text {
+  position: relative;
+  margin: 0 0 0.4rem;
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(245, 196, 81, 0.18), rgba(164, 22, 26, 0.18));
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  text-align: left;
+  animation: speech-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.speech-text.is-loading { color: var(--muted); animation: speech-pulse 1.2s ease-in-out infinite; }
+.speech-source { display: block; min-height: 1.1em; margin-bottom: 0.8rem; color: var(--muted); font-size: 0.75rem; }
+.speech-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+
+@keyframes speech-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes speech-pulse { 50% { opacity: 0.5; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .speech-text, .speech-text.is-loading { animation: none; }
+}

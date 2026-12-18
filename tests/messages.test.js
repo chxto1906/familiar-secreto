@@ -12,7 +12,7 @@ const state = {
   participants: [
     { id: 'ana', name: 'Ana', familyId: 'f1', kind: 'adult', phone: '912345678' },
     { id: 'tomi', name: 'Tomi', familyId: 'f1', kind: 'kid', guardianId: 'ana' },
-    { id: 'luis', name: 'Luis', familyId: 'f2', kind: 'adult', phone: '+56 9 8765 4321' },
+    { id: 'luis', name: 'Luis', familyId: 'f2', kind: 'adult', phone: '+56 9 8765 4321', description: 'Ama el asado y cuenta chistes malos' },
     { id: 'sofi', name: 'Sofi', familyId: 'f2', kind: 'kid', guardianId: '', phone: '911112222' },
   ],
 };
@@ -53,4 +53,13 @@ test('the message carries reveal links but never the receiver names', () => {
   const decoded = links.map((l) => decodePayload(l.split('#')[1]));
   assert.deepEqual(decoded.map((d) => [d.g, d.r]), [['Ana', 'Luis'], ['Tomi', 'Sofi']]);
   assert.equal(decoded[0].b, '$20.000');
+});
+
+test('the reveal link carries the receiver description as presentation hints', () => {
+  const deliveries = buildDeliveries(state, assignments, base);
+  const ana = deliveries.find((d) => d.phone === '56912345678');
+  const [anaLink, tomiLink] = ana.links.map((l) => decodePayload(l.link.split('#')[1]));
+  assert.equal(anaLink.h, 'Ama el asado y cuenta chistes malos');
+  assert.equal(tomiLink.h, undefined, 'no hints when the receiver has no description');
+  assert.ok(!ana.text.includes('asado'), 'hints stay inside the link, not in the WhatsApp text');
 });

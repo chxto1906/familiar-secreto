@@ -14,6 +14,13 @@ The receiver's name travels inside the URL fragment (`reveal.html#...`). It is o
 
 All data stays in the organizer's browser (`localStorage`). There is no backend. The organizer can keep several independent sorteos and duplicate one to reuse its families (results are never copied).
 
+### Funny presentation for the gift day
+
+Each member can have an optional description ("¿Cómo es?", clues separated by commas). It travels in the reveal link of whoever drew that person, and the reveal page offers a **"Generar presentación graciosa"** button: a short speech that gives clues without saying the name, so the family can guess.
+
+- It first asks the free [Pollinations](https://pollinations.ai) text API (no key, about 1 reply every 45 s per network, no uptime guarantee). Only the description is sent, never names.
+- If the AI fails, times out or is rate limited, it falls back to local templates, so the button always works, even offline.
+
 ### About the admin lock
 
 The password is stored only as a salted PBKDF2-SHA256 hash. Because there is no server, the lock protects the organizer's device from casual access; someone with developer tools on that same device could bypass it. "Olvidé mi contraseña" wipes the admin **and all sorteos**, otherwise it would be a way around the lock.
