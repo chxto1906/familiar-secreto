@@ -45,37 +45,44 @@ test('localPresentation works without a description', () => {
   assert.match(text, /^Mi familiar secreto /);
 });
 
-test('generatePresentation returns the AI text and never sends the receiver name', async () => {
+const KEY = 'test-key';
+const gemini = (text) => async () => ({ ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text }] } }] }) });
+
+test('generatePresentation returns the Gemini text and never sends the receiver name', async () => {
   let request;
   const fetchFn = async (url, init) => {
-    request = { url, body: JSON.parse(init.body) };
-    return { ok: true, json: async () => ({ choices: [{ message: { content: '  "Mi familiar secreto toma más café que agua."  ' } }] }) };
+    request = { url, headers: init.headers, body: JSON.parse(init.body) };
+    return gemini('  "Mi familiar secreto toma más café que agua."  ')();
   };
-  const result = await generatePresentation('Le encanta el café', { fetchFn });
+  const result = await generatePresentation('Le encanta el café', { fetchFn, apiKey: KEY });
   assert.equal(request.url, AI_ENDPOINT);
-  assert.match(JSON.stringify(request.body.messages), /Le encanta el café/);
+  assert.equal(request.headers['x-goog-api-key'], KEY);
+  assert.ok(!request.url.includes(KEY), 'the key never goes in the URL');
+  const prompt = JSON.stringify(request.body);
+  assert.match(prompt, /Le encanta el café/);
+  assert.match(prompt, /Mi familiar secreto/);
   assert.deepEqual(result, { text: 'Mi familiar secreto toma más café que agua.', source: 'ai' });
-  assert.match(JSON.stringify(request.body.messages), /Mi familiar secreto/);
 });
 
 test('generatePresentation falls back to local templates when the AI fails', async () => {
   const failures = [
-    async () => ({ ok: false, status: 402, json: async () => ({}) }),
+    async () => ({ ok: false, status: 429, json: async () => ({}) }),
     async () => { throw new Error('offline'); },
-    async () => ({ ok: true, json: async () => ({ choices: [] }) }),
-    async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: 'Mi amigo secreto toma café.' } }] }) }),
-    async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: 'Mi familiar secreto ' + 'bla '.repeat(90) } }] }) }),
+    async () => ({ ok: true, json: async () => ({ candidates: [] }) }),
+    gemini('Mi amigo secreto toma café.'),
+    gemini('Mi familiar secreto ' + 'bla '.repeat(90)),
   ];
   for (const fetchFn of failures) {
-    const result = await generatePresentation('Le encanta el café', { fetchFn, random: fixedRandom });
+    const result = await generatePresentation('Le encanta el café', { fetchFn, apiKey: KEY, random: fixedRandom });
     assert.equal(result.source, 'local');
     assert.match(result.text, /le encanta el café/i);
   }
 });
 
-test('generatePresentation skips the AI when there is no description', async () => {
+test('generatePresentation skips the AI when there is no description or no API key', async () => {
   let called = false;
-  const result = await generatePresentation('  ', { fetchFn: async () => { called = true; }, random: fixedRandom });
+  const fetchFn = async () => { called = true; };
+  assert.equal((await generatePresentation('  ', { fetchFn, apiKey: KEY, random: fixedRandom })).source, 'local');
+  assert.equal((await generatePresentation('ama el café', { fetchFn, apiKey: '', random: fixedRandom })).source, 'local');
   assert.equal(called, false);
-  assert.equal(result.source, 'local');
 });

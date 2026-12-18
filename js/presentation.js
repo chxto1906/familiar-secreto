@@ -1,10 +1,12 @@
 // Funny "who is my secret friend" speech for the gift exchange day.
-// Tries a free AI text API (Pollinations, no key, rate limited) and always
-// falls back to local templates, so the button works offline too.
+// Uses Google Gemini (free tier) when an API key is configured, and always
+// falls back to local templates, so it works offline or without a key too.
 // Only the description is sent to the AI, never the receiver's name.
 
-export const AI_ENDPOINT = 'https://text.pollinations.ai/openai';
-const AI_TIMEOUT_MS = 8000;
+import { GEMINI_API_KEY } from './config.js';
+
+export const AI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
+const AI_TIMEOUT_MS = 12000;
 const MAX_CLUES = 5;
 const MAX_AI_LENGTH = 280;
 
@@ -63,18 +65,16 @@ export function localPresentation(description, random = Math.random) {
   return `${PREFIX} ${lead}${joinClues(clues)}. ${pick(PUNCHLINES, random)}`;
 }
 
-function buildMessages(description) {
-  return [
-    {
-      role: 'system',
-      content:
-        'Eres un comediante navideño muy ingenioso. Escribes en español neutro, para toda la familia, sin groserías ni burlas hirientes. Respondes solo con el texto pedido, sin comillas ni títulos.',
-    },
-    {
-      role: 'user',
-      content: `Escribe una presentación MUY breve y MUY chistosa (máximo 2 frases cortas, menos de 35 palabras) para leer en voz alta en el intercambio de regalos. Debe empezar exactamente con "${PREFIX}" y dar pistas de la persona SIN decir su nombre, para que la familia adivine. Pistas: ${description}`,
-    },
-  ];
+const SYSTEM_PROMPT =
+  'Eres un comediante navideño muy ingenioso. Escribes en español neutro, para toda la familia, sin groserías ni burlas hirientes. Respondes solo con el texto pedido, sin comillas ni títulos.';
+
+function buildRequest(description) {
+  const prompt = `Escribe una presentación MUY breve y MUY chistosa (máximo 2 frases cortas, menos de 35 palabras) para leer en voz alta en el intercambio de regalos. Debe empezar exactamente con "${PREFIX}" y dar pistas de la persona SIN decir su nombre, para que la familia adivine. Pistas: ${description}`;
+  return {
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 1.1 },
+  };
 }
 
 function cleanAiText(content) {
@@ -82,22 +82,26 @@ function cleanAiText(content) {
   return content.trim().replace(/^["“«']+|["”»']+$/g, '').trim();
 }
 
-export async function generatePresentation(description, { fetchFn = globalThis.fetch, random = Math.random, timeoutMs = AI_TIMEOUT_MS } = {}) {
+export async function generatePresentation(
+  description,
+  { fetchFn = globalThis.fetch, apiKey = GEMINI_API_KEY, random = Math.random, timeoutMs = AI_TIMEOUT_MS } = {},
+) {
   const fallback = { text: localPresentation(description, random), source: 'local' };
-  if (!splitClues(description).length || typeof fetchFn !== 'function') return fallback;
+  if (!apiKey || !splitClues(description).length || typeof fetchFn !== 'function') return fallback;
 
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
     const response = await fetchFn(AI_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'openai', private: true, messages: buildMessages(description) }),
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify(buildRequest(description)),
       signal: controller?.signal,
     });
     if (!response?.ok) return fallback;
     const data = await response.json();
-    const text = cleanAiText(data?.choices?.[0]?.message?.content);
+    const parts = data?.candidates?.[0]?.content?.parts ?? [];
+    const text = cleanAiText(parts.map((part) => (part.thought ? '' : part.text ?? '')).join(''));
     const usable = text.startsWith(PREFIX) && text.length <= MAX_AI_LENGTH;
     return usable ? { text, source: 'ai' } : fallback;
   } catch {

@@ -18,8 +18,17 @@ All data stays in the organizer's browser (`localStorage`). There is no backend.
 
 Each member can have an optional description ("¿Cómo es?", clues separated by commas). It travels in the reveal link of whoever drew that person. As soon as the name is revealed, the page shows a brief, funny line that always starts with "Mi familiar secreto…" and gives clues without saying the name. The giver sees the clues in an editable box, can add or change them (saved on their phone for that link) and ask for **"Otra opción"** as many times as they want.
 
-- It first asks the free [Pollinations](https://pollinations.ai) text API (no key, about 1 reply every 45 s per network, no uptime guarantee). Only the description is sent, never names.
-- If the AI fails, times out or is rate limited, it falls back to local templates, so the button always works, even offline.
+- It uses Google **Gemini** (free tier, model `gemini-flash-latest`). Only the description is sent, never names.
+- If there is no key, or the AI fails, times out or is rate limited, it falls back to local templates, so it always works, even offline.
+
+#### Setting up the Gemini key
+
+The key ends up in the public page (there is no server), so it must never be committed and must be restricted:
+
+1. Create a free key at [Google AI Studio](https://aistudio.google.com/apikey). Do not enable billing for its project: then the worst case of abuse is an exhausted free quota.
+2. In [Google Cloud → Credentials](https://console.cloud.google.com/apis/credentials), edit the key: *Application restrictions* → *Websites* → `https://chxto1906.github.io/*`, and *API restrictions* → *Generative Language API*.
+3. In the GitHub repo: *Settings → Secrets and variables → Actions → New repository secret*, name `GEMINI_API_KEY`.
+4. Re-run the *Deploy to GitHub Pages* workflow. It injects the key into `js/config.js` only in the deployed copy.
 
 ### About the admin lock
 
@@ -35,5 +44,7 @@ npm test        # node --test, no dependencies
 ## Deploy
 
 Reveal links must point to a public HTTPS URL, so publish the folder as a static site (Netlify Drop, GitHub Pages, Vercel or Cloudflare Pages). Then open it from the organizer's phone and install it ("Add to Home Screen").
+
+This repo deploys with GitHub Actions (`.github/workflows/pages.yml`) on every push to `main`: it runs the tests, injects the Gemini key and publishes the site.
 
 The service worker loads app files network-first (fresh when online, cached when offline). When you add or rename a file, add it to `APP_SHELL` and bump `VERSION` in `sw.js`.
