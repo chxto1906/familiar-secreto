@@ -1,7 +1,7 @@
 import { decodePayload } from './codec.js';
 import { formatDate } from './messages.js';
 import { createSnow, createGarland, burstConfetti } from './effects.js';
-import { generatePresentation } from './presentation.js';
+import { generatePresentation, localPresentation } from './presentation.js';
 
 const $ = (id) => document.getElementById(id);
 const CLEAR_THRESHOLD = 0.5;
@@ -9,7 +9,9 @@ const CLEAR_THRESHOLD = 0.5;
 createSnow($('snow'), 45);
 createGarland($('garland'));
 
-const data = decodePayload(decodeURIComponent(location.hash.slice(1)));
+const token = decodeURIComponent(location.hash.slice(1));
+const data = decodePayload(token);
+let showSpeech = () => {};
 
 if (!data?.g || !data?.r) {
   $('invalid').hidden = false;
@@ -19,13 +21,13 @@ if (!data?.g || !data?.r) {
 
 function start({ g, r, e, b, d, h }) {
   document.title = `🎁 ${g}, tu amigo secreto`;
-  $('event-name').textContent = e || 'Amigo Secreto';
+  $('event-name').textContent = e || 'Familiar Secreto';
   $('greeting').textContent = `¡Hola, ${g}!`;
   $('receiver').textContent = r;
   $('budget').textContent = b ? `💰 Presupuesto: ${b}` : '';
   $('date').textContent = d ? `📅 Intercambio: ${formatDate(d)}` : '';
   $('intro').hidden = false;
-  setupSpeech(h);
+  showSpeech = setupSpeech(token, r, h);
 
   $('gift').addEventListener('click', openGift, { once: true });
 }
@@ -109,6 +111,7 @@ function setupScratch() {
     card.classList.add('revealed');
     $('reveal-all').hidden = true;
     $('details').hidden = false;
+    showSpeech();
     burstConfetti(160);
     navigator.vibrate?.([60, 40, 120]);
   };
@@ -138,36 +141,54 @@ function setupScratch() {
   $('reveal-all').addEventListener('click', finish);
 }
 
-function setupSpeech(hints) {
+function setupSpeech(token, receiver, hints) {
   const button = $('speech-generate');
   const copy = $('speech-copy');
   const box = $('speech-text');
   const source = $('speech-source');
-  $('speech-lead').textContent = hints
-    ? 'Una idea para presentar a tu amigo secreto sin decir su nombre. ¡Que adivinen!'
-    : 'Una idea para presentar a tu amigo secreto sin decir su nombre. (Quien organizó no dejó pistas, así que será más genérica.)';
+  const field = $('speech-hints');
+  // Edits are kept per link, so reopening it shows the giver's own clues.
+  const storageKey = `familiar-secreto:hints:${token}`;
 
-  button.addEventListener('click', async () => {
+  $('speech-name').textContent = receiver;
+  field.value = readHints(storageKey) ?? hints ?? '';
+  field.addEventListener('input', () => {
+    try {
+      localStorage.setItem(storageKey, field.value);
+    } catch {
+      // Private mode or full storage: edits just won't persist.
+    }
+  });
+
+  let busy = false;
+  const generate = async () => {
+    if (busy) return;
+    busy = true;
     button.disabled = true;
-    copy.hidden = true;
-    box.hidden = false;
     box.classList.add('is-loading');
     box.textContent = '🎅 Pensando algo gracioso…';
     source.textContent = '';
 
-    const { text, source: from } = await generatePresentation(hints);
+    const previous = box.dataset.text;
+    let result = await generatePresentation(field.value);
+    // Templates can repeat; try a few times to show something new.
+    for (let i = 0; result.source === 'local' && result.text === previous && i < 5; i++) {
+      result = { text: localPresentation(field.value), source: 'local' };
+    }
 
     box.classList.remove('is-loading');
-    box.textContent = text;
+    box.textContent = result.text;
+    box.dataset.text = result.text;
     // Restart the pop animation for every new option.
     box.style.animation = 'none';
     void box.offsetWidth;
     box.style.animation = '';
-    source.textContent = from === 'ai' ? '✨ Creada con IA' : '🎲 Creada con plantillas (la IA no respondió)';
-    button.textContent = '🔄 Otra opción';
+    source.textContent = result.source === 'ai' ? '✨ Creada con IA' : '🎲 Creada con plantillas';
     button.disabled = false;
-    copy.hidden = false;
-  });
+    busy = false;
+  };
+
+  button.addEventListener('click', generate);
 
   copy.addEventListener('click', async () => {
     try {
@@ -178,4 +199,14 @@ function setupSpeech(hints) {
     }
     setTimeout(() => (copy.textContent = '📋 Copiar'), 1800);
   });
+
+  return generate;
+}
+
+function readHints(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
 }

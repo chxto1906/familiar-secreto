@@ -1,5 +1,5 @@
 // Service worker: app shell is precached for offline use; online loads always get fresh files.
-const VERSION = 'familiar-secreto-v7';
+const VERSION = 'familiar-secreto-v9';
 const APP_SHELL = [
   './',
   './index.html',

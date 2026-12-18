@@ -41,9 +41,7 @@ export function buildDeliveries(state, assignments, baseUrl) {
     const link = revealUrl(baseUrl, {
       g: giver.name,
       r: receiver.name,
-      e: event.name,
-      b: event.budget,
-      d: event.date,
+      // Event name, budget and date already travel in the WhatsApp text.
       h: receiver.description?.trim() || undefined,
     });
     const group = groups.get(phone);

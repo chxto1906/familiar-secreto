@@ -52,7 +52,9 @@ test('the message carries reveal links but never the receiver names', () => {
   assert.equal(links.length, 2);
   const decoded = links.map((l) => decodePayload(l.split('#')[1]));
   assert.deepEqual(decoded.map((d) => [d.g, d.r]), [['Ana', 'Luis'], ['Tomi', 'Sofi']]);
-  assert.equal(decoded[0].b, '$20.000');
+  assert.equal(decoded[0].b, undefined, 'budget, date and event name already travel in the message text');
+  assert.equal(decoded[0].e, undefined);
+  assert.ok(links[0].length < 140, `link too long: ${links[0].length}`);
 });
 
 test('the reveal link carries the receiver description as presentation hints', () => {

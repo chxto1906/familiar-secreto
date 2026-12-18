@@ -10,13 +10,13 @@ A Christmas-themed PWA to run a family Secret Santa: nobody draws a member of th
 3. **Sorteo**: a random draw (Web Crypto) that never pairs people from the same family.
 4. **Envío**: one WhatsApp message per phone number (`wa.me` link). The message carries a "scratch to reveal" link, so the organizer never sees who drew whom.
 
-The receiver's name travels inside the URL fragment (`reveal.html#...`). It is obfuscated and checksummed, **not encrypted**: it keeps the result out of plain sight, but it is not a security boundary.
+The receiver's name (and the description, if any) travels inside the URL fragment (`reveal.html#...`), in a compact format; event name, budget and date go only in the WhatsApp text to keep the link short. Links made with the older `v1.` format still open. It is obfuscated and checksummed, **not encrypted**: it keeps the result out of plain sight, but it is not a security boundary.
 
 All data stays in the organizer's browser (`localStorage`). There is no backend. The organizer can keep several independent sorteos and duplicate one to reuse its families (results are never copied).
 
 ### Funny presentation for the gift day
 
-Each member can have an optional description ("¿Cómo es?", clues separated by commas). It travels in the reveal link of whoever drew that person, and the reveal page offers a **"Generar presentación graciosa"** button: a short speech that gives clues without saying the name, so the family can guess.
+Each member can have an optional description ("¿Cómo es?", clues separated by commas). It travels in the reveal link of whoever drew that person. As soon as the name is revealed, the page shows a brief, funny line that always starts with "Mi familiar secreto…" and gives clues without saying the name. The giver sees the clues in an editable box, can add or change them (saved on their phone for that link) and ask for **"Otra opción"** as many times as they want.
 
 - It first asks the free [Pollinations](https://pollinations.ai) text API (no key, about 1 reply every 45 s per network, no uptime guarantee). Only the description is sent, never names.
 - If the AI fails, times out or is rate limited, it falls back to local templates, so the button always works, even offline.

@@ -265,3 +265,35 @@
 @media (prefers-reduced-motion: reduce) {
   .speech-text, .speech-text.is-loading { animation: none; }
 }
+
+.speech-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.15);
+  text-align: left;
+}
+
+.speech-hints span { font-weight: 800; font-size: 0.9rem; }
+.speech-hints small { color: var(--muted); font-size: 0.75rem; }
+
+.speech-hints textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(5, 14, 28, 0.55);
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.speech-hints textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245, 196, 81, 0.25);
+}
